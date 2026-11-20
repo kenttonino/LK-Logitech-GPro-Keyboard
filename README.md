@@ -1,9 +1,15 @@
 ## Description
 
+<img width="846" height="439" alt="Screenshot From 2026-11-21 06-12-55" src="https://github.com/user-attachments/assets/d6a6460f-f349-42d6-8093-dcaae4f858f8" />
+
+<br />
+<br />
+<br />
+
 `Problem`
-> - The [Logitech](https://www.logitechg.com/en-us/software/ghub) does not have fully support for Linux Systems.
+> - The [Logitech](https://www.logitechg.com/en-us/shop/p/pro-mechanical-gaming-keyboard.920-009388) does not have fully support for Linux Systems in configuring the keyboard functionality.
 
 <br />
 
 `Goal`
-> - The primarily goal of this project is to reverse engineer the Logitech G-HUB controls such as __presets__, __freestyle per-key colors__, and __animations__.
+> - The primarily goal of this project is to reverse engineer the Logitech G-HUB controls such as _presets_, _freestyle per-key colors_, and _animations_.
