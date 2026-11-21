@@ -13,3 +13,7 @@
 
 `Goal`
 > - The primarily goal of this project is to reverse engineer the Logitech G-HUB controls such as _presets_, _freestyle per-key colors_, and _animations_.
+
+<br />
+
+> - We might not need a Linux Kernel Module for this one, but if we have to, will create a separate one.
