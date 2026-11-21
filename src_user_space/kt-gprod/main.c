@@ -1,6 +1,6 @@
 #include <stdio.h>
 
 int main(void) {
-  printf("Hello from User Space! \n");
+  printf("Hello from kt-gprod World! \n");
   return 0;
 }

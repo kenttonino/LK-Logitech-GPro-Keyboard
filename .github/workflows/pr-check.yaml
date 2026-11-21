@@ -20,8 +20,11 @@ jobs:
     - name: Create Build Directory
       run: mkdir -p build
 
-    - name: Build Kernel Space
-      run: make build-kernel-space
+    - name: Build kt-gprolkm Source
+      run: make build-kt-gprolkm
 
-    - name: Build User Space
-      run: make build-user-space
+    - name: Build kt-gprod Source
+      run: make build-kt-gprod
+
+    - name: Build kt-gproctl Source
+      run: make build-kt-gproctl
