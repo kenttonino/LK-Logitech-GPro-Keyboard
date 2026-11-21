@@ -17,3 +17,6 @@
 <br />
 
 > - We might not need a Linux Kernel Module for this one, but if we have to, will create a separate one.
+> - We have two separate program for this project:
+>   - __kt-gproctl__ - This is the user facing tool where a user can choose its preferences.
+>   - __kt-gprod__ - This is the Daemon (background process) that writes in to the "/dev/hidrawN" file.
