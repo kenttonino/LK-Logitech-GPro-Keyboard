@@ -24,3 +24,35 @@
 > - We have two separate program for this project:
 >   - __kt-gproctl__ - This is the user facing tool where a user can choose its preferences.
 >   - __kt-gprod__ - This is the Daemon (background process) that writes in to the "/dev/hidrawN" file.
+
+<br />
+<br />
+<br />
+
+
+
+
+## Local Development
+
+> - I'll be using [ncurses](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/intro.html#WHERETOGETIT) library in building the __kt-proctl__ program.
+
+```sh
+# Download the tarball codebase.
+curl -O https://ftp.gnu.org/pub/gnu/ncurses/ncurses-6.6.tar.gz
+
+# Extract the tarball.
+tar -zxf ncurses-6.6
+
+# Configure the ncurses.
+cd ncurses-6.6
+./configure
+
+# Install.
+make
+sudo make install
+
+# You can locate the ncurses files and headers here.
+/usr/lib
+/usr/include
+/usr/bin
+```

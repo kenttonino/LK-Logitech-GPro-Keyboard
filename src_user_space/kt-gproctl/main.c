@@ -1,6 +1,10 @@
-#include <stdio.h>
+#include <ncurses.h>
 
 int main(void) {
-  printf("Welcome to kt-gproctl World! \n");
+  initscr();
+  printw("Welcome to kt-gproctl World! \n");
+  refresh();
+  getch();
+  endwin();
   return 0;
 }
