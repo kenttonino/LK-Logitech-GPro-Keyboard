@@ -10,7 +10,7 @@
 <br />
 <br />
 
-> - The [Logitech](https://www.logitechg.com/en-us/shop/p/pro-mechanical-gaming-keyboard.920-009388) does not have fully support for Linux Systems in configuring the keyboard functionality.
+> - The [Logitech](https://www.logitechg.com/en-us/shop/p/pro-mechanical-gaming-keyboard.920-009388) does not have full support for Linux Systems in configuring the keyboard functionality.
 > - The primarily goal of this project is to reverse engineer the Logitech G-HUB controls such as _presets_, _freestyle per-key colors_, and _animations_.
 > - Also, to test myself if I have the skills and knowledge for this kind of domain.
 > - We might not need a Linux Kernel Module for this one, but if we have to, will create a separate one.
