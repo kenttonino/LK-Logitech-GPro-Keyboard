@@ -3,15 +3,17 @@ CXX = gcc
 # -------------------- #
 # Kernel Space Scripts #
 # -------------------- #
-build-kernel-space:
-	${CXX} ./src_kernel_space/main.c -o ./build/lk-gpro-kernel
-run-kernel: build-kernel-space
-	./build/lk-gpro-kernel
+build-kt-gprolkm:
+	${CXX} ./src_kernel_space/main.c -o ./build/kt-gprolkm
 
 # ------------------ #
 # User Space Scripts #
 # ------------------ #
-build-user-space:
-	${CXX} ./src_user_space/main.c -o ./build/lk-gpro-user
-run-user: build-user-space
-	./build/lk-gpro-user
+build-kt-gprod:
+	${CXX} ./src_user_space/kt-gprod/main.c -o ./build/kt-gprod
+build-kt-gproctl:
+	${CXX} ./src_user_space/kt-gproctl/main.c -o ./build/kt-gproctl
+run-kt-gprod: build-kt-gprod
+	./build/kt-gprod
+run-kt-gproctl: build-kt-gproctl
+	./build/kt=kt-gproctl
