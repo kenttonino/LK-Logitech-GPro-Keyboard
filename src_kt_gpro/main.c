@@ -2,7 +2,7 @@
 
 int main(void) {
   initscr();
-  printw("Welcome to kt-gproctl World! \n");
+  printw("Welcome to kt-gpro World! \n");
   refresh();
   getch();
   endwin();
