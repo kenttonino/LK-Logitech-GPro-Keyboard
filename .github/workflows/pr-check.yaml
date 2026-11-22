@@ -20,11 +20,5 @@ jobs:
     - name: Create Build Directory
       run: mkdir -p build
 
-    - name: Build kt-gprolkm Source
-      run: make build-kt-gprolkm
-
-    - name: Build kt-gprod Source
-      run: make build-kt-gprod
-
-    - name: Build kt-gproctl Source
-      run: make build-kt-gproctl
+    - name: Build kt-gpro Source
+      run: make build-kt-gpro

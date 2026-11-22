@@ -14,9 +14,7 @@
 > - The primarily goal of this project is to reverse engineer the Logitech G-HUB controls such as _presets_, _freestyle per-key colors_, and _animations_.
 > - Also, to test myself if I have the skills and knowledge for this kind of domain.
 > - We might not need a Linux Kernel Module for this one, but if we have to, will create a separate one.
-> - We have two separate program for this project:
->   - __kt-gproctl__ - This is the user facing tool where a user can choose its preferences.
->   - __kt-gprod__ - This is the Daemon (background process) that writes in to the "/dev/hidrawN" file.
+> - As much as possible we will implement the solution in user space only.
 
 <br />
 <br />
@@ -48,4 +46,13 @@ sudo make install
 /usr/lib
 /usr/include
 /usr/bin
+```
+
+<br />
+
+> - Run the program.
+
+```sh
+# Build and run the program.
+make run-kt-gpro
 ```
