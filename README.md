@@ -48,11 +48,27 @@ sudo make install
 /usr/bin
 ```
 
+> - To check the different event inputs information use [evtest](https://packages.debian.org/sid/utils/evtest?pow_referer=https%3A%2F%2Fsearch.brave.com%2F).
+
+```sh
+# After running this, find the input event based on your keyboard name.
+sudo evtest
+
+# You can also check the name.
+# E.g. event5
+sudo cat /sys/class/input/event5/device/name
+```
+
 <br />
 
 > - Run the program.
 
 ```sh
+# Check the input event of the keyboard.
+# Optional program only.
+# E.g. event5
+make run-research-input-event event=event5
+
 # Build and run the program.
 make run-kt-gpro
 ```
