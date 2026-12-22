@@ -53,6 +53,10 @@ sudo make install
 ```sh
 # After running this, find the input event based on your keyboard name.
 sudo evtest
+
+# You can also check the name.
+# E.g. event5
+sudo cat /sys/class/input/event5/device/name
 ```
 
 <br />
