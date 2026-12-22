@@ -14,7 +14,7 @@ SOURCE_GLOBAL = ${wildcard ./utils/*.c}
 build-research-input-event:
 	${CXX} ${WARNING_FLAGS} ${HEADERS_GLOBAL} ./research_input_event/main.c ${SOURCE_GLOBAL} -o ./build/research_input_event
 run-research-input-event: build-research-input-event
-	sudo valgrind --leak-check=full --leak-resolution=high --track-origins=yes -s ./build/research_input_event
+	sudo valgrind --leak-check=full --leak-resolution=high --track-origins=yes -s ./build/research_input_event --event=${event}
 
 # ---------------------------- #
 #                              #

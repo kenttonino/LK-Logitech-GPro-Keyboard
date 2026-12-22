@@ -22,3 +22,6 @@ jobs:
 
     - name: Build kt-gpro Source
       run: make build-kt-gpro
+
+    - name: Build research_input_event Source
+      run: make build-research-input-event

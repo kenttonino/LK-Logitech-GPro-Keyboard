@@ -64,6 +64,11 @@ sudo cat /sys/class/input/event5/device/name
 > - Run the program.
 
 ```sh
+# Check the input event of the keyboard.
+# Optional program only.
+# E.g. event5
+make run-research-input-event event=event5
+
 # Build and run the program.
 make run-kt-gpro
 ```
