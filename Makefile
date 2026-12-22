@@ -11,10 +11,10 @@ SOURCE_GLOBAL = ${wildcard ./utils/*.c}
 # Scripts for misc_input program. #
 #                                 #
 # ------------------------------- #
-build-misc-input:
-	${CXX} ${WARNING_FLAGS} ${HEADERS_GLOBAL} ./misc_input/main.c ${SOURCE_GLOBAL} -o ./build/misc_input
-run-misc-input: build-misc-input
-	sudo valgrind --leak-check=full --leak-resolution=high --track-origins=yes -s ./build/misc_input
+build-misc-input-event:
+	${CXX} ${WARNING_FLAGS} ${HEADERS_GLOBAL} ./misc_input_event/main.c ${SOURCE_GLOBAL} -o ./build/misc_input_event
+run-misc-input-event: build-misc-input-event
+	sudo valgrind --leak-check=full --leak-resolution=high --track-origins=yes -s ./build/misc_input_event
 
 # ---------------------------- #
 #                              #
