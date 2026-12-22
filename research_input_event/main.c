@@ -28,6 +28,7 @@ int main() {
 
   for (;;) {
     struct input_event event;
+    new_line(1);
     ssize_t n = read(file_descriptor, &event, sizeof(event));
 
     if (n == -1) {
@@ -45,14 +46,13 @@ int main() {
     }
 
     new_line(1);
-    printf(
-        "Event: time %ld.%06ld, type %u, code %u, value %d \n",
-        (long)event.input_event_sec,
-        (long)event.input_event_usec,
-        (unsigned)event.type,
-        (unsigned)event.code,
-        event.value
-    );
+    printf("Input Event Type: %u", (unsigned)event.type);
+    new_line(1);
+    printf("Input Event Code: %u", (unsigned)event.code);
+    new_line(1);
+    printf("Input Event Value: %d", event.value);
+    new_line(1);
+    printf("---------------------------------------------");
   }
 
   close(file_descriptor);

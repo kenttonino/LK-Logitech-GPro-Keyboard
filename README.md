@@ -48,6 +48,13 @@ sudo make install
 /usr/bin
 ```
 
+> - To check the different event inputs information use [evtest](https://packages.debian.org/sid/utils/evtest?pow_referer=https%3A%2F%2Fsearch.brave.com%2F).
+
+```sh
+# After running this, find the input event based on your keyboard name.
+sudo evtest
+```
+
 <br />
 
 > - Run the program.
