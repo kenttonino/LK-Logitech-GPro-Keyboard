@@ -40,11 +40,6 @@ int main(int argc, char** argv) {
   char* event_value = argv[1];
   memmove(event_value, event_value+8, strlen(event_value));
 
-  // Read the device name.
-  char* event_name = malloc(sizeof(char) * 1000);
-  sprintf(event_value, "/sys/class/input/%s/device/name", event_value);
-  new_line(1);
-
   // Read the input event of keyboard.
   char* input_event_path = malloc(sizeof(char) * 1000);
   sprintf(input_event_path, "/dev/input/%s", event_value);
@@ -83,7 +78,6 @@ int main(int argc, char** argv) {
     printf("---------------------------------------------");
   }
 
-  free(event_value);
   free(input_event_path);
   close(file_descriptor);
 
