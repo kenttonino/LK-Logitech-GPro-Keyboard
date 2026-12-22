@@ -83,6 +83,7 @@ int main(int argc, char** argv) {
     printf("---------------------------------------------");
   }
 
+  free(event_value);
   free(input_event_path);
   close(file_descriptor);
 
