@@ -26,50 +26,6 @@ static const int presets[8][3] = {
   {255, 255, 255}
 };
 
-static void draw_keyboard(const int *rgb, int target) {
-  static const int main_keys[6][18] = {
-    {4, -4, 4, 4, 4, 4, -2, 4, 4, 4, 4, -2, 4, 4, 4, 4},
-    {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8},
-    {6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6},
-    {7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 9},
-    {9, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 11},
-    {5, 5, 5, 25, 5, 5, 5, 5}
-  };
-  /* nav cluster and arrows, one bit per column (bit 0 = left) */
-  static const int nav_keys[6] = {7, 7, 7, 0, 2, 7};
-  int keys = target == 2 ? 240 : drawing_cube(rgb);
-  int logo = target == 1 ? 240 : drawing_cube(rgb);
-  int left = 7;
-
-  drawing_box_panel(state, 8, 1, 10, 68, 97, "preview");
-  drawing_color_on(keys);
-  for (int r = 0; r < 6; r++) {
-    int pos = 0;
-
-    for (int k = 0; main_keys[r][k] != 0; k++) {
-      int w = abs(main_keys[r][k]);
-      int start = (pos * 3 + 2) / 4;
-      int end = ((pos + w) * 3 + 2) / 4;
-
-      if (main_keys[r][k] > 0) {
-        for (int x = start; x < end - 1; x++) {
-          mvaddstr(state.origin_y + 10 + r, state.origin_x + left + x, "▆");
-        }
-      }
-      pos += w;
-    }
-    for (int c = 0; c < 3; c++) {
-      if (nav_keys[r] & (1 << c)) {
-        mvaddstr(state.origin_y + 10 + r, state.origin_x + left + 47 + c * 3, "▆▆");
-      }
-    }
-  }
-  drawing_color_off();
-  drawing_color_on(logo);
-  mvaddstr(state.origin_y + 9, state.origin_x + 31, "◆ G PRO");
-  drawing_color_off();
-}
-
 static void draw(const int *rgb, int row, int target, int live, const char *msg) {
   const char *targets[] = {"keys + logo", "keys", "logo"};
 
@@ -89,7 +45,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   mvprintw(state.origin_y + 0, state.origin_x + 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
   drawing_color_off();
   drawing_sliders(state, rgb, row);
-  draw_keyboard(rgb, target);
+  draw_keyboard(state, rgb, target);
 
   drawing_box_panel(state, 18, 1, 4, 44, 65, "presets");
   for (int i = 0; i < 8; i++) {

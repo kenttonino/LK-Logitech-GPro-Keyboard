@@ -1,4 +1,5 @@
 #include <ncurses.h>
+#include <stdlib.h>
 #include "../types/types.h"
 
 // Picks the on-screen color for the TUI.
@@ -44,6 +45,7 @@ void drawing_box_panel(State state, int y, int x, int h, int w, int color, const
   drawing_color_off();
 }
 
+// Draw the color sliders.
 void drawing_sliders(State state, const int *rgb, int row) {
   const char *names[] = {"R", "G", "B"};
 
@@ -74,4 +76,48 @@ void drawing_sliders(State state, const int *rgb, int row) {
 
     printw("  %3d", rgb[i]);
   }
+}
+
+// Draw the keyboard similar to the logitech G-Pro keyboard.
+void draw_keyboard(State state, const int *rgb, int target) {
+  static const int main_keys[6][18] = {
+    {4, -4, 4, 4, 4, 4, -2, 4, 4, 4, 4, -2, 4, 4, 4, 4},
+    {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8},
+    {6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6},
+    {7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 9},
+    {9, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 11},
+    {5, 5, 5, 25, 5, 5, 5, 5}
+  };
+  static const int nav_keys[6] = {7, 7, 7, 0, 2, 7};
+  int keys = target == 2 ? 240 : drawing_cube(rgb);
+  int logo = target == 1 ? 240 : drawing_cube(rgb);
+  int left = 7;
+
+  drawing_box_panel(state, 8, 1, 10, 68, 97, "preview");
+  drawing_color_on(keys);
+  for (int r = 0; r < 6; r++) {
+    int pos = 0;
+
+    for (int k = 0; main_keys[r][k] != 0; k++) {
+      int w = abs(main_keys[r][k]);
+      int start = (pos * 3 + 2) / 4;
+      int end = ((pos + w) * 3 + 2) / 4;
+
+      if (main_keys[r][k] > 0) {
+        for (int x = start; x < end - 1; x++) {
+          mvaddstr(state.origin_y + 10 + r, state.origin_x + left + x, "▆");
+        }
+      }
+      pos += w;
+    }
+    for (int c = 0; c < 3; c++) {
+      if (nav_keys[r] & (1 << c)) {
+        mvaddstr(state.origin_y + 10 + r, state.origin_x + left + 47 + c * 3, "▆▆");
+      }
+    }
+  }
+  drawing_color_off();
+  drawing_color_on(logo);
+  mvaddstr(state.origin_y + 9, state.origin_x + 31, "◆ G PRO");
+  drawing_color_off();
 }
