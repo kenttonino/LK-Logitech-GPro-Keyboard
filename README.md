@@ -11,10 +11,6 @@
 <br />
 
 > - The [Logitech](https://www.logitechg.com/en-us/shop/p/pro-mechanical-gaming-keyboard.920-009388) does not have full support for Linux Systems in configuring the keyboard functionality.
-> - The primarily goal of this project is to reverse engineer the Logitech G-HUB controls in changing the keyboard keys color.
-> - Also, to test myself if I have the skills and knowledge for this kind of domain.
-> - I might not need a Linux Kernel Module for this one, but if we have to, will create a separate one.
-> - As much as possible I will implement the solution in user space only.
 
 <br />
 <br />
@@ -64,11 +60,6 @@ sudo cat /sys/class/input/event5/device/name
 > - Run the program.
 
 ```sh
-# Check the input event of the keyboard.
-# Optional program only.
-# E.g. event5
-make run-research-input-event event=event5
-
 # Build and run the program.
 make run-kt-gpro
 ```
