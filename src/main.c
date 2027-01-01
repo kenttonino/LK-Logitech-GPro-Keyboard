@@ -151,35 +151,40 @@ static void draw_sliders(const int *rgb, int row) {
 }
 
 static void draw_keyboard(const int *rgb, int target) {
-  const char *rows[] = {
-    "3 3333 3333 3333  333",
-    "3333333333333 6   333",
-    "433333333333 35   333",
-    "53333333333 3 6",
-    "6 333333333 3 8    3 ",
-    "444 K 4444        333"
+  static const int main_keys[6][18] = {
+    {4, -4, 4, 4, 4, 4, -2, 4, 4, 4, 4, -2, 4, 4, 4, 4},
+    {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8},
+    {6, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 6},
+    {7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 9},
+    {9, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 11},
+    {5, 5, 5, 25, 5, 5, 5, 5}
   };
+  /* nav cluster and arrows, one bit per column (bit 0 = left) */
+  static const int nav_keys[6] = {7, 7, 7, 0, 2, 7};
   int keys = target == 2 ? 240 : cube(rgb);
   int logo = target == 1 ? 240 : cube(rgb);
+  int left = 7;
 
   box_panel(8, 1, 10, 68, 97, "preview");
+  color_on(keys);
   for (int r = 0; r < 6; r++) {
-    int x = 6;
+    int pos = 0;
 
-    for (const char *p = rows[r]; *p; p++) {
-      if (*p == ' ') {
-        x += 1;
-        continue;
-      }
-      int w = *p == 'K' ? 18 : *p - '0';
+    for (int k = 0; main_keys[r][k] != 0; k++) {
+      int w = abs(main_keys[r][k]);
+      int start = (pos * 3 + 2) / 4;
+      int end = ((pos + w) * 3 + 2) / 4;
 
-      color_on(keys);
-      for (int i = 0; i < w - 1; i++)
-        mvaddstr(oy + 10 + r, ox + x + i, "▆");
-      color_off();
-      x += w;
+      if (main_keys[r][k] > 0)
+        for (int x = start; x < end - 1; x++)
+          mvaddstr(oy + 10 + r, ox + left + x, "▆");
+      pos += w;
     }
+    for (int c = 0; c < 3; c++)
+      if (nav_keys[r] & (1 << c))
+        mvaddstr(oy + 10 + r, ox + left + 47 + c * 3, "▆▆");
   }
+  color_off();
   color_on(logo);
   mvaddstr(oy + 9, ox + 31, "◆ G PRO");
   color_off();
