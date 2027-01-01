@@ -26,26 +26,6 @@ static const int presets[8][3] = {
   {255, 255, 255}
 };
 
-static const char *read_hex(int *rgb) {
-  char buf[7] = "";
-
-  mvaddstr(state.origin_y + 0, state.origin_x + 14, "hex: #");
-  echo();
-  curs_set(1);
-  getnstr(buf, 6);
-  noecho();
-  curs_set(0);
-  if (strlen(buf) != 6 || strspn(buf, "0123456789abcdefABCDEF") != 6) {
-    return "invalid hex, expected RRGGBB";
-  }
-
-  long v = strtol(buf, NULL, 16);
-  rgb[0] = (v >> 16) & 0xff;
-  rgb[1] = (v >> 8) & 0xff;
-  rgb[2] = v & 0xff;
-  return "";
-}
-
 static void state_path(char *out, size_t n)
 {
   const char *xdg = getenv("XDG_STATE_HOME");
@@ -138,7 +118,7 @@ int main(void)
     } else if (ch >= '1' && ch <= '8') {
       memcpy(rgb, presets[ch - '1'], sizeof rgb);
     } else if (ch == '#') {
-      msg = read_hex(rgb);
+      msg = keyboard_read_hex(state, rgb);
     } else if (ch == 't') {
       target = (target + 1) % 3;
     } else if (ch == 'l') {

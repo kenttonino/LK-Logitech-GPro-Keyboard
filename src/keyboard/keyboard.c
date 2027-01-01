@@ -1,7 +1,10 @@
 #include <errno.h>
+#include <ncurses.h>
+#include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
 #include "../hidraw/hidraw.h"
+#include "../types/types.h"
 
 // Sets one part of the keyboard to a solid color.
 // This builds the 20-byte command and sends it through file_descriptor.
@@ -37,4 +40,24 @@ extern const char *keyboard_apply(int *rgb, int target_zone) {
   const char *message = ok ? "sent" : strerror(errno);
   close(file_descriptor);
   return message;
+}
+
+const char *keyboard_read_hex(State state, int *rgb) {
+  char buf[7] = "";
+
+  mvaddstr(state.origin_y + 0, state.origin_x + 14, "hex: #");
+  echo();
+  curs_set(1);
+  getnstr(buf, 6);
+  noecho();
+  curs_set(0);
+  if (strlen(buf) != 6 || strspn(buf, "0123456789abcdefABCDEF") != 6) {
+    return "invalid hex, expected RRGGBB";
+  }
+
+  long v = strtol(buf, NULL, 16);
+  rgb[0] = (v >> 16) & 0xff;
+  rgb[1] = (v >> 8) & 0xff;
+  rgb[2] = v & 0xff;
+  return "";
 }
