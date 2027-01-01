@@ -80,7 +80,7 @@ void drawing_sliders(State state, const int *rgb, int row) {
 }
 
 // Draw the keyboard similar to the logitech G-Pro keyboard.
-void draw_keyboard(State state, const int *rgb, int target) {
+void drawing_keyboard(State state, const int *rgb, int target) {
   static const int main_keys[6][18] = {
     {4, -4, 4, 4, 4, 4, -2, 4, 4, 4, 4, -2, 4, 4, 4, 4},
     {4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 8},
@@ -151,7 +151,7 @@ void drawing_refresh(
   mvprintw(state.origin_y + 0, state.origin_x + 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
   drawing_color_off();
   drawing_sliders(state, rgb, row);
-  draw_keyboard(state, rgb, target);
+  drawing_keyboard(state, rgb, target);
 
   drawing_box_panel(state, 18, 1, 4, 44, 65, "presets");
   for (int i = 0; i < 8; i++) {

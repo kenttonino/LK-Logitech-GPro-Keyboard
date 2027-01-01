@@ -7,7 +7,7 @@ extern void drawing_color_on(int n);
 extern void drawing_color_off(void);
 extern void drawing_box_panel(State state, int y, int x, int h, int w, int color, const char *title);
 extern void drawing_sliders(State state, const int *rgb, int row);
-extern void draw_keyboard(State state, const int *rgb, int target);
+extern void drawing_keyboard(State state, const int *rgb, int target);
 extern void drawing_refresh(
   State state,
   const int *rgb,
