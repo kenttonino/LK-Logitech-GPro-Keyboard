@@ -1,9 +1,7 @@
 ## Description
 
-<img width="846" height="439" alt="Screenshot From 2026-11-21 06-12-55" src="https://github.com/user-attachments/assets/d6a6460f-f349-42d6-8093-dcaae4f858f8" />
+<img width="625" height="529" alt="kt-gpro" src="https://github.com/user-attachments/assets/3e20c1ef-7bdf-4eeb-a434-a7d69ef487c9" />
 
-<br />
-<br />
 <br />
 
 > - The [Logitech](https://www.logitechg.com/en-us/shop/p/pro-mechanical-gaming-keyboard.920-009388) does not have full support for Linux Systems in configuring the keyboard functionality.
@@ -17,7 +15,8 @@
 
 ## Local Development
 
-> - I'll be using [ncurses](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/intro.html#WHERETOGETIT) library in building the __kt-proctl__ program.
+> - I've tested this in Debian Linux and it works fine.
+> - I'll be using [ncurses](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/intro.html#WHERETOGETIT) library in building the __kt-gpro__ program.
 
 ```sh
 # Download the tarball codebase.
@@ -57,5 +56,5 @@ sudo cat /sys/class/input/event5/device/name
 
 ```sh
 # Build and run the program.
-make run-kt-gpro
+make kt-gpro
 ```
