@@ -11,19 +11,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "./hidraw/hidraw.h"
-
-/* part: 0 = keys, 1 = logo */
-static int set_color(int fd, int part, const int *rgb) {
-  unsigned char p[20] = {0x11, 0xff, 0x0d, 0x3c};
-
-  p[4] = part;
-  p[5] = 0x01;
-  p[6] = rgb[0];
-  p[7] = rgb[1];
-  p[8] = rgb[2];
-  p[14] = 0x64;
-  return write(fd, p, sizeof p) == (ssize_t)sizeof p;
-}
+#include "./keyboard/keyboard.h"
 
 static const char *apply(const int *rgb, int target) {
   int fd = hidraw_open_keyboard();
@@ -34,12 +22,12 @@ static const char *apply(const int *rgb, int target) {
   }
 
   if (target != 2) {
-    ok = set_color(fd, 0, rgb);
+    ok = keyboard_set_color(fd, 0, rgb);
   }
 
   if (target != 1) {
     usleep(10000);
-    ok = set_color(fd, 1, rgb) && ok;
+    ok = keyboard_set_color(fd, 1, rgb) && ok;
   }
 
   const char *msg = ok ? "sent" : strerror(errno);
