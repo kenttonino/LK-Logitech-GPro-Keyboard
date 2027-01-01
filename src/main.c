@@ -9,28 +9,7 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
-
-static int has_long_report(int fd) {
-  int size = 0;
-  struct hidraw_report_descriptor desc;
-
-  if (ioctl(fd, HIDIOCGRDESCSIZE, &size) < 0) {
-    return 0;
-  }
-
-  desc.size = size;
-  if (ioctl(fd, HIDIOCGRDESC, &desc) < 0) {
-    return 0;
-  }
-
-  for (int i = 0; i + 1 < size; i++) {
-    if (desc.value[i] == 0x85 && desc.value[i + 1] == 0x11) {
-      return 1;
-    }
-  }
-
-  return 0;
-}
+#include "./hidraw/hidraw.h"
 
 static int open_keyboard(void) {
   char path[32];
@@ -48,7 +27,7 @@ static int open_keyboard(void) {
       ioctl(fd, HIDIOCGRAWINFO, &info) == 0 &&
       (unsigned short)info.vendor == 0x046d &&
       (unsigned short)info.product == 0xc339 &&
-      has_long_report(fd)
+      find_hidraw_node(fd)
     ) {
       return fd;
     }
