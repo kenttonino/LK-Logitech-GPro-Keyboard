@@ -1,9 +1,5 @@
 ## Description
 
-`⚠️ Ongoing Research and Development`
-
-<br />
-
 <img width="846" height="439" alt="Screenshot From 2026-11-21 06-12-55" src="https://github.com/user-attachments/assets/d6a6460f-f349-42d6-8093-dcaae4f858f8" />
 
 <br />
