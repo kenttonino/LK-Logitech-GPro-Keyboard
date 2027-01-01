@@ -1,6 +1,6 @@
 #ifndef HIDRAW_H
 #define HIDRAW_H
 
-extern int find_hidraw_node(int file_descriptor);
+extern int hidraw_open_keyboard(void);
 
 #endif
