@@ -1,5 +1,4 @@
 #define _DEFAULT_SOURCE
-#include <errno.h>
 #include <fcntl.h>
 #include <locale.h>
 #include <linux/hidraw.h>
@@ -10,30 +9,7 @@
 #include <sys/ioctl.h>
 #include <unistd.h>
 #include <sys/stat.h>
-#include "./hidraw/hidraw.h"
 #include "./keyboard/keyboard.h"
-
-static const char *apply(const int *rgb, int target) {
-  int fd = hidraw_open_keyboard();
-  int ok = 1;
-
-  if (fd < 0) {
-    return "keyboard not found, or no permission";
-  }
-
-  if (target != 2) {
-    ok = keyboard_set_color(fd, 0, rgb);
-  }
-
-  if (target != 1) {
-    usleep(10000);
-    ok = keyboard_set_color(fd, 1, rgb) && ok;
-  }
-
-  const char *msg = ok ? "sent" : strerror(errno);
-  close(fd);
-  return msg;
-}
 
 static int cube(const int *rgb) {
   return 16 + 36 * ((rgb[0] * 5 + 127) / 255) + 6 * ((rgb[1] * 5 + 127) / 255) + (rgb[2] * 5 + 127) / 255;
@@ -326,7 +302,7 @@ int main(void)
       send = 1;
     }
     if (send) {
-      msg = apply(rgb, target);
+      msg = keyboard_apply(rgb, target);
       if (strcmp(msg, "sent") == 0) {
         save_state(rgb, target);
       }
