@@ -19,7 +19,7 @@ void state_path(char *out, size_t n) {
   }
 
   mkdir(dir, 0700);
-  strncat(dir, "/gpro-rgb", sizeof dir - strlen(dir) - 1);
+  strncat(dir, "/kt-gpro", sizeof dir - strlen(dir) - 1);
   mkdir(dir, 0700);
   snprintf(out, n, "%s/state", dir);
 }
