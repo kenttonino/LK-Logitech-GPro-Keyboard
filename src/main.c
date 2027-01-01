@@ -12,13 +12,6 @@
 #include "./keyboard/keyboard.h"
 #include "./drawing/drawing.h"
 
-static void color_on(int n) {
-  if (has_colors() && COLORS >= 256) {
-    init_pair(n, n, COLOR_BLACK);
-    attron(COLOR_PAIR(n));
-  }
-}
-
 static void color_off(void) {
   attrset(A_NORMAL);
 }
@@ -26,7 +19,7 @@ static void color_off(void) {
 static int oy, ox;
 
 static void box_panel(int y, int x, int h, int w, int color, const char *title) {
-  color_on(color);
+  drawing_color_on(color);
   mvaddstr(oy + y, ox + x, "╭");
   mvaddstr(oy + y, ox + x + w - 1, "╮");
   mvaddstr(oy + y + h - 1, ox + x, "╰");
@@ -70,10 +63,10 @@ static void draw_sliders(const int *rgb, int row) {
 
       c[i] = level < 60 ? 60 : level;
       if (j < (rgb[i] * 48 + 127) / 255) {
-        color_on(drawing_cube(c));
+        drawing_color_on(drawing_cube(c));
         addstr("■");
       } else {
-        color_on(238);
+        drawing_color_on(238);
         addstr("·");
       }
 
@@ -100,7 +93,7 @@ static void draw_keyboard(const int *rgb, int target) {
   int left = 7;
 
   box_panel(8, 1, 10, 68, 97, "preview");
-  color_on(keys);
+  drawing_color_on(keys);
   for (int r = 0; r < 6; r++) {
     int pos = 0;
 
@@ -119,7 +112,7 @@ static void draw_keyboard(const int *rgb, int target) {
         mvaddstr(oy + 10 + r, ox + left + 47 + c * 3, "▆▆");
   }
   color_off();
-  color_on(logo);
+  drawing_color_on(logo);
   mvaddstr(oy + 9, ox + 31, "◆ G PRO");
   color_off();
 }
@@ -139,7 +132,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   attron(A_BOLD);
   mvaddstr(oy + 0, ox + 2, "gpro-rgb");
   color_off();
-  color_on(drawing_cube(rgb));
+  drawing_color_on(drawing_cube(rgb));
   mvprintw(oy + 0, ox + 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
   color_off();
   draw_sliders(rgb, row);
@@ -147,7 +140,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
 
   box_panel(18, 1, 4, 44, 65, "presets");
   for (int i = 0; i < 8; i++) {
-    color_on(drawing_cube(presets[i]));
+    drawing_color_on(drawing_cube(presets[i]));
     mvaddstr(oy + 19, ox + 4 + i * 5, "██");
     color_off();
     mvprintw(oy + 20, ox + 4 + i * 5, "%d", i + 1);
@@ -160,7 +153,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   box_panel(22, 1, 4, 68, 240, "keys");
   mvaddstr(oy + 23, ox + 3, "↑↓ channel   ←→ ±1   PgUp/PgDn ±16   1-8 preset   # hex");
   mvaddstr(oy + 24, ox + 3, "enter apply   t target   l live   q quit");
-  color_on(strcmp(msg, "sent") == 0 ? 82 : 214);
+  drawing_color_on(strcmp(msg, "sent") == 0 ? 82 : 214);
   mvprintw(oy + 26, ox + 2, "%s", msg);
   color_off();
   refresh();
