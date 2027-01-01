@@ -12,33 +12,6 @@
 #include <sys/stat.h>
 #include "./hidraw/hidraw.h"
 
-static int open_keyboard(void) {
-  char path[32];
-
-  for (int i = 0; i < 64; i++) {
-    struct hidraw_devinfo info;
-
-    snprintf(path, sizeof path, "/dev/hidraw%d", i);
-    int fd = open(path, O_RDWR);
-    if (fd < 0) {
-      continue;
-    }
-
-    if (
-      ioctl(fd, HIDIOCGRAWINFO, &info) == 0 &&
-      (unsigned short)info.vendor == 0x046d &&
-      (unsigned short)info.product == 0xc339 &&
-      find_hidraw_node(fd)
-    ) {
-      return fd;
-    }
-
-    close(fd);
-  }
-
-  return -1;
-}
-
 /* part: 0 = keys, 1 = logo */
 static int set_color(int fd, int part, const int *rgb) {
   unsigned char p[20] = {0x11, 0xff, 0x0d, 0x3c};
@@ -53,7 +26,7 @@ static int set_color(int fd, int part, const int *rgb) {
 }
 
 static const char *apply(const int *rgb, int target) {
-  int fd = open_keyboard();
+  int fd = hidraw_open_keyboard();
   int ok = 1;
 
   if (fd < 0) {
