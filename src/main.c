@@ -3,8 +3,6 @@
 #include <locale.h>
 #include <linux/hidraw.h>
 #include <ncurses.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
@@ -12,6 +10,7 @@
 #include "./keyboard/keyboard.h"
 #include "./drawing/drawing.h"
 #include "./types/types.h"
+#include "./state/state.h"
 
 State state;
 
@@ -26,58 +25,7 @@ static const int presets[8][3] = {
   {255, 255, 255}
 };
 
-static void state_path(char *out, size_t n)
-{
-  const char *xdg = getenv("XDG_STATE_HOME");
-  const char *home = getenv("HOME");
-  char dir[512];
-
-  if (xdg && xdg[0] == '/')
-    snprintf(dir, sizeof dir, "%s", xdg);
-  else {
-    snprintf(dir, sizeof dir, "%s/.local", home ? home : ".");
-    mkdir(dir, 0700);
-    strncat(dir, "/state", sizeof dir - strlen(dir) - 1);
-  }
-  mkdir(dir, 0700);
-  strncat(dir, "/gpro-rgb", sizeof dir - strlen(dir) - 1);
-  mkdir(dir, 0700);
-  snprintf(out, n, "%s/state", dir);
-}
-
-static void save_state(const int *rgb, int target)
-{
-  char path[600];
-
-  state_path(path, sizeof path);
-  FILE *f = fopen(path, "w");
-  if (!f)
-    return;
-  fprintf(f, "%02x%02x%02x %d\n", rgb[0], rgb[1], rgb[2], target);
-  fclose(f);
-}
-
-static void load_state(int *rgb, int *target)
-{
-  char path[600];
-  unsigned r, g, b;
-  int t;
-
-  state_path(path, sizeof path);
-  FILE *f = fopen(path, "r");
-  if (!f)
-    return;
-  if (fscanf(f, "%2x%2x%2x %d", &r, &g, &b, &t) == 4 && t >= 0 && t <= 2) {
-    rgb[0] = r;
-    rgb[1] = g;
-    rgb[2] = b;
-    *target = t;
-  }
-  fclose(f);
-}
-
-int main(void)
-{
+int main(void) {
   int rgb[3] = {255, 0, 0};
   int row = 0, target = 0, live = 0, ch = 0;
   const char *msg = "";
@@ -93,7 +41,7 @@ int main(void)
     assume_default_colors(COLOR_WHITE, COLOR_BLACK);
   }
 
-  load_state(rgb, &target);
+  state_load(rgb, &target);
 
   while (ch != 'q') {
     int old[3] = {rgb[0], rgb[1], rgb[2]};
@@ -141,7 +89,7 @@ int main(void)
     if (send) {
       msg = keyboard_apply(rgb, target);
       if (strcmp(msg, "sent") == 0) {
-        save_state(rgb, target);
+        state_save(rgb, target);
       }
     }
   }
