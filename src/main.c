@@ -26,38 +26,6 @@ static const int presets[8][3] = {
   {255, 255, 255}
 };
 
-static void draw_sliders(const int *rgb, int row) {
-  const char *names[] = {"R", "G", "B"};
-
-  drawing_box_panel(state, 1, 1, 7, 68, 67, "color");
-  for (int i = 0; i < 3; i++) {
-    if (i == row) {
-      attron(A_REVERSE | A_BOLD);
-    }
-
-    mvprintw(state.origin_y + 3 + i, state.origin_x + 4, " %s ", names[i]);
-    drawing_color_off();
-    move(state.origin_y + 3 + i, state.origin_x + 9);
-    for (int j = 0; j < 48; j++) {
-      int level = j * 255 / 47;
-      int c[3] = {0, 0, 0};
-
-      c[i] = level < 60 ? 60 : level;
-      if (j < (rgb[i] * 48 + 127) / 255) {
-        drawing_color_on(drawing_cube(c));
-        addstr("■");
-      } else {
-        drawing_color_on(238);
-        addstr("·");
-      }
-
-      drawing_color_off();
-    }
-
-    printw("  %3d", rgb[i]);
-  }
-}
-
 static void draw_keyboard(const int *rgb, int target) {
   static const int main_keys[6][18] = {
     {4, -4, 4, 4, 4, 4, -2, 4, 4, 4, 4, -2, 4, 4, 4, 4},
@@ -120,7 +88,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   drawing_color_on(drawing_cube(rgb));
   mvprintw(state.origin_y + 0, state.origin_x + 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
   drawing_color_off();
-  draw_sliders(rgb, row);
+  drawing_sliders(state, rgb, row);
   draw_keyboard(rgb, target);
 
   drawing_box_panel(state, 18, 1, 4, 44, 65, "presets");
