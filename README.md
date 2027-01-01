@@ -17,7 +17,8 @@
 
 ## Local Development
 
-> - I'll be using [ncurses](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/intro.html#WHERETOGETIT) library in building the __kt-proctl__ program.
+> - I've tested this in Debian Linux and it works fine.
+> - I'll be using [ncurses](https://tldp.org/HOWTO/NCURSES-Programming-HOWTO/intro.html#WHERETOGETIT) library in building the __kt-gpro__ program.
 
 ```sh
 # Download the tarball codebase.
@@ -57,5 +58,5 @@ sudo cat /sys/class/input/event5/device/name
 
 ```sh
 # Build and run the program.
-make run-kt-gpro
+make kt-gpro
 ```
