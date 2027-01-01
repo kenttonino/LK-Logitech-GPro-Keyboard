@@ -26,48 +26,6 @@ static const int presets[8][3] = {
   {255, 255, 255}
 };
 
-static void draw(const int *rgb, int row, int target, int live, const char *msg) {
-  const char *targets[] = {"keys + logo", "keys", "logo"};
-
-  erase();
-  state.origin_y = LINES > 27 ? (LINES - 27) / 2 : 0;
-  state.origin_x = COLS > 70 ? (COLS - 70) / 2 : 0;
-  if (LINES < 27 || COLS < 70) {
-    mvprintw(0, 0, "terminal too small: need 70x27");
-    refresh();
-    return;
-  }
-
-  attron(A_BOLD);
-  mvaddstr(state.origin_y + 0, state.origin_x + 2, "kt-gpro");
-  drawing_color_off();
-  drawing_color_on(drawing_cube(rgb));
-  mvprintw(state.origin_y + 0, state.origin_x + 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
-  drawing_color_off();
-  drawing_sliders(state, rgb, row);
-  draw_keyboard(state, rgb, target);
-
-  drawing_box_panel(state, 18, 1, 4, 44, 65, "presets");
-  for (int i = 0; i < 8; i++) {
-    drawing_color_on(drawing_cube(presets[i]));
-    mvaddstr(state.origin_y + 19, state.origin_x + 4 + i * 5, "██");
-    drawing_color_off();
-    mvprintw(state.origin_y + 20, state.origin_x + 4 + i * 5, "%d", i + 1);
-  }
-
-  drawing_box_panel(state, 18, 45, 4, 24, 131, "state");
-  mvprintw(state.origin_y + 19, state.origin_x + 47, "target  %s", targets[target]);
-  mvprintw(state.origin_y + 20, state.origin_x + 47, "live    %s", live ? "on" : "off");
-
-  drawing_box_panel(state, 22, 1, 4, 68, 240, "keys");
-  mvaddstr(state.origin_y + 23, state.origin_x + 3, "↑↓ channel   ←→ ±1   PgUp/PgDn ±16   1-8 preset   # hex");
-  mvaddstr(state.origin_y + 24, state.origin_x + 3, "enter apply   t target   l live   q quit");
-  drawing_color_on(strcmp(msg, "sent") == 0 ? 82 : 214);
-  mvprintw(state.origin_y + 26, state.origin_x + 2, "%s", msg);
-  drawing_color_off();
-  refresh();
-}
-
 static const char *read_hex(int *rgb) {
   char buf[7] = "";
 
@@ -163,7 +121,7 @@ int main(void)
     int step = 0;
     int send = 0;
 
-    draw(rgb, row, target, live, msg);
+    drawing_refresh(state, rgb, row, target, live, msg, (int (*)[3])presets);
     ch = getch();
     if (ch == KEY_UP) {
       row = (row + 2) % 3;
