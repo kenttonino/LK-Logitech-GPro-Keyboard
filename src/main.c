@@ -1,4 +1,4 @@
-#define _DEFAULT_SOURCE
+#define _DEFAULT_SOURCE  /* exposes usleep under -std=c99 */
 #include <errno.h>
 #include <fcntl.h>
 #include <locale.h>
@@ -101,24 +101,27 @@ static void color_off(void)
   attrset(A_NORMAL);
 }
 
+/* top-left corner of the 70x27 layout, recomputed on every redraw */
+static int oy, ox;
+
 static void box_panel(int y, int x, int h, int w, int color, const char *title)
 {
   color_on(color);
-  mvaddstr(y, x, "╭");
-  mvaddstr(y, x + w - 1, "╮");
-  mvaddstr(y + h - 1, x, "╰");
-  mvaddstr(y + h - 1, x + w - 1, "╯");
+  mvaddstr(oy + y, ox + x, "╭");
+  mvaddstr(oy + y, ox + x + w - 1, "╮");
+  mvaddstr(oy + y + h - 1, ox + x, "╰");
+  mvaddstr(oy + y + h - 1, ox + x + w - 1, "╯");
   for (int i = 1; i < w - 1; i++) {
-    mvaddstr(y, x + i, "─");
-    mvaddstr(y + h - 1, x + i, "─");
+    mvaddstr(oy + y, ox + x + i, "─");
+    mvaddstr(oy + y + h - 1, ox + x + i, "─");
   }
   for (int i = 1; i < h - 1; i++) {
-    mvaddstr(y + i, x, "│");
-    mvaddstr(y + i, x + w - 1, "│");
+    mvaddstr(oy + y + i, ox + x, "│");
+    mvaddstr(oy + y + i, ox + x + w - 1, "│");
   }
   color_off();
   attron(A_BOLD);
-  mvprintw(y, x + 2, " %s ", title);
+  mvprintw(oy + y, ox + x + 2, " %s ", title);
   color_off();
 }
 
@@ -135,9 +138,9 @@ static void draw_sliders(const int *rgb, int row)
   for (int i = 0; i < 3; i++) {
     if (i == row)
       attron(A_REVERSE | A_BOLD);
-    mvprintw(3 + i, 4, " %s ", names[i]);
+    mvprintw(oy + 3 + i, ox + 4, " %s ", names[i]);
     color_off();
-    move(3 + i, 9);
+    move(oy + 3 + i, ox + 9);
     for (int j = 0; j < 48; j++) {
       int level = j * 255 / 47;
       int c[3] = {0, 0, 0};
@@ -183,13 +186,13 @@ static void draw_keyboard(const int *rgb, int target)
 
       color_on(keys);
       for (int i = 0; i < w - 1; i++)
-        mvaddstr(10 + r, x + i, "▆");
+        mvaddstr(oy + 10 + r, ox + x + i, "▆");
       color_off();
       x += w;
     }
   }
   color_on(logo);
-  mvaddstr(9, 31, "◆ G PRO");
+  mvaddstr(oy + 9, ox + 31, "◆ G PRO");
   color_off();
 }
 
@@ -198,16 +201,18 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   const char *targets[] = {"keys + logo", "keys", "logo"};
 
   erase();
+  oy = LINES > 27 ? (LINES - 27) / 2 : 0;
+  ox = COLS > 70 ? (COLS - 70) / 2 : 0;
   if (LINES < 27 || COLS < 70) {
     mvprintw(0, 0, "terminal too small: need 70x27");
     refresh();
     return;
   }
   attron(A_BOLD);
-  mvaddstr(0, 2, "gpro-rgb");
+  mvaddstr(oy + 0, ox + 2, "gpro-rgb");
   color_off();
   color_on(cube(rgb));
-  mvprintw(0, 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
+  mvprintw(oy + 0, ox + 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
   color_off();
   draw_sliders(rgb, row);
   draw_keyboard(rgb, target);
@@ -215,19 +220,19 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   box_panel(18, 1, 4, 44, 65, "presets");
   for (int i = 0; i < 8; i++) {
     color_on(cube(presets[i]));
-    mvaddstr(19, 4 + i * 5, "██");
+    mvaddstr(oy + 19, ox + 4 + i * 5, "██");
     color_off();
-    mvprintw(20, 4 + i * 5, "%d", i + 1);
+    mvprintw(oy + 20, ox + 4 + i * 5, "%d", i + 1);
   }
   box_panel(18, 45, 4, 24, 131, "state");
-  mvprintw(19, 47, "target  %s", targets[target]);
-  mvprintw(20, 47, "live    %s", live ? "on" : "off");
+  mvprintw(oy + 19, ox + 47, "target  %s", targets[target]);
+  mvprintw(oy + 20, ox + 47, "live    %s", live ? "on" : "off");
 
   box_panel(22, 1, 4, 68, 240, "keys");
-  mvaddstr(23, 3, "↑↓ channel   ←→ ±1   PgUp/PgDn ±16   1-8 preset   # hex");
-  mvaddstr(24, 3, "enter apply   t target   l live   q quit");
+  mvaddstr(oy + 23, ox + 3, "↑↓ channel   ←→ ±1   PgUp/PgDn ±16   1-8 preset   # hex");
+  mvaddstr(oy + 24, ox + 3, "enter apply   t target   l live   q quit");
   color_on(strcmp(msg, "sent") == 0 ? 82 : 214);
-  mvprintw(26 < LINES ? 26 : LINES - 1, 2, "%s", msg);
+  mvprintw(oy + 26, ox + 2, "%s", msg);
   color_off();
   refresh();
 }
@@ -236,7 +241,7 @@ static const char *read_hex(int *rgb)
 {
   char buf[7] = "";
 
-  mvaddstr(0, 14, "hex: #");
+  mvaddstr(oy + 0, ox + 14, "hex: #");
   echo();
   curs_set(1);
   getnstr(buf, 6);
