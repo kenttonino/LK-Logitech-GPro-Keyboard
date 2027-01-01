@@ -9,28 +9,8 @@
 #include <string.h>
 #include <sys/ioctl.h>
 #include <unistd.h>
-
-static int has_long_report(int fd) {
-  int size = 0;
-  struct hidraw_report_descriptor desc;
-
-  if (ioctl(fd, HIDIOCGRDESCSIZE, &size) < 0) {
-    return 0;
-  }
-
-  desc.size = size;
-  if (ioctl(fd, HIDIOCGRDESC, &desc) < 0) {
-    return 0;
-  }
-
-  for (int i = 0; i + 1 < size; i++) {
-    if (desc.value[i] == 0x85 && desc.value[i + 1] == 0x11) {
-      return 1;
-    }
-  }
-
-  return 0;
-}
+#include <sys/stat.h>
+#include "./hidraw/hidraw.h"
 
 static int open_keyboard(void) {
   char path[32];
@@ -48,7 +28,7 @@ static int open_keyboard(void) {
       ioctl(fd, HIDIOCGRAWINFO, &info) == 0 &&
       (unsigned short)info.vendor == 0x046d &&
       (unsigned short)info.product == 0xc339 &&
-      has_long_report(fd)
+      find_hidraw_node(fd)
     ) {
       return fd;
     }
@@ -267,6 +247,56 @@ static const char *read_hex(int *rgb) {
   return "";
 }
 
+static void state_path(char *out, size_t n)
+{
+  const char *xdg = getenv("XDG_STATE_HOME");
+  const char *home = getenv("HOME");
+  char dir[512];
+
+  if (xdg && xdg[0] == '/')
+    snprintf(dir, sizeof dir, "%s", xdg);
+  else {
+    snprintf(dir, sizeof dir, "%s/.local", home ? home : ".");
+    mkdir(dir, 0700);
+    strncat(dir, "/state", sizeof dir - strlen(dir) - 1);
+  }
+  mkdir(dir, 0700);
+  strncat(dir, "/gpro-rgb", sizeof dir - strlen(dir) - 1);
+  mkdir(dir, 0700);
+  snprintf(out, n, "%s/state", dir);
+}
+
+static void save_state(const int *rgb, int target)
+{
+  char path[600];
+
+  state_path(path, sizeof path);
+  FILE *f = fopen(path, "w");
+  if (!f)
+    return;
+  fprintf(f, "%02x%02x%02x %d\n", rgb[0], rgb[1], rgb[2], target);
+  fclose(f);
+}
+
+static void load_state(int *rgb, int *target)
+{
+  char path[600];
+  unsigned r, g, b;
+  int t;
+
+  state_path(path, sizeof path);
+  FILE *f = fopen(path, "r");
+  if (!f)
+    return;
+  if (fscanf(f, "%2x%2x%2x %d", &r, &g, &b, &t) == 4 && t >= 0 && t <= 2) {
+    rgb[0] = r;
+    rgb[1] = g;
+    rgb[2] = b;
+    *target = t;
+  }
+  fclose(f);
+}
+
 int main(void)
 {
   int rgb[3] = {255, 0, 0};
@@ -283,6 +313,8 @@ int main(void)
     start_color();
     assume_default_colors(COLOR_WHITE, COLOR_BLACK);
   }
+
+  load_state(rgb, &target);
 
   while (ch != 'q') {
     int old[3] = {rgb[0], rgb[1], rgb[2]};
@@ -329,6 +361,9 @@ int main(void)
     }
     if (send) {
       msg = apply(rgb, target);
+      if (strcmp(msg, "sent") == 0) {
+        save_state(rgb, target);
+      }
     }
   }
 
