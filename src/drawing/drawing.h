@@ -1,8 +1,10 @@
 #ifndef DRAWING_H
 #define DRAWING_H
+#include "../types/types.h"
 
 extern int drawing_cube(const int *rgb);
 extern void drawing_color_on(int n);
 extern void drawing_color_off(void);
+void drawing_box_panel(State state, int y, int x, int h, int w, int color, const char *title);
 
 #endif

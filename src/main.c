@@ -15,28 +15,6 @@
 
 State state;
 
-static void box_panel(int y, int x, int h, int w, int color, const char *title) {
-  drawing_color_on(color);
-  mvaddstr(state.origin_y + y, state.origin_x + x, "╭");
-  mvaddstr(state.origin_y + y, state.origin_x + x + w - 1, "╮");
-  mvaddstr(state.origin_y + y + h - 1, state.origin_x + x, "╰");
-  mvaddstr(state.origin_y + y + h - 1, state.origin_x + x + w - 1, "╯");
-  for (int i = 1; i < w - 1; i++) {
-    mvaddstr(state.origin_y + y, state.origin_x + x + i, "─");
-    mvaddstr(state.origin_y + y + h - 1, state.origin_x + x + i, "─");
-  }
-
-  for (int i = 1; i < h - 1; i++) {
-    mvaddstr(state.origin_y + y + i, state.origin_x + x, "│");
-    mvaddstr(state.origin_y + y + i, state.origin_x + x + w - 1, "│");
-  }
-
-  drawing_color_off();
-  attron(A_BOLD);
-  mvprintw(state.origin_y + y, state.origin_x + x + 2, " %s ", title);
-  drawing_color_off();
-}
-
 static const int presets[8][3] = {
   {255, 0, 0}, {255, 96, 0}, {255, 200, 0}, {0, 255, 0},
   {0, 255, 255}, {0, 64, 255}, {160, 0, 255}, {255, 255, 255}
@@ -45,7 +23,7 @@ static const int presets[8][3] = {
 static void draw_sliders(const int *rgb, int row) {
   const char *names[] = {"R", "G", "B"};
 
-  box_panel(1, 1, 7, 68, 67, "color");
+  drawing_box_panel(state, 1, 1, 7, 68, 67, "color");
   for (int i = 0; i < 3; i++) {
     if (i == row) {
       attron(A_REVERSE | A_BOLD);
@@ -89,7 +67,7 @@ static void draw_keyboard(const int *rgb, int target) {
   int logo = target == 1 ? 240 : drawing_cube(rgb);
   int left = 7;
 
-  box_panel(8, 1, 10, 68, 97, "preview");
+  drawing_box_panel(state, 8, 1, 10, 68, 97, "preview");
   drawing_color_on(keys);
   for (int r = 0; r < 6; r++) {
     int pos = 0;
@@ -139,7 +117,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   draw_sliders(rgb, row);
   draw_keyboard(rgb, target);
 
-  box_panel(18, 1, 4, 44, 65, "presets");
+  drawing_box_panel(state, 18, 1, 4, 44, 65, "presets");
   for (int i = 0; i < 8; i++) {
     drawing_color_on(drawing_cube(presets[i]));
     mvaddstr(state.origin_y + 19, state.origin_x + 4 + i * 5, "██");
@@ -147,11 +125,11 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
     mvprintw(state.origin_y + 20, state.origin_x + 4 + i * 5, "%d", i + 1);
   }
 
-  box_panel(18, 45, 4, 24, 131, "state");
+  drawing_box_panel(state, 18, 45, 4, 24, 131, "state");
   mvprintw(state.origin_y + 19, state.origin_x + 47, "target  %s", targets[target]);
   mvprintw(state.origin_y + 20, state.origin_x + 47, "live    %s", live ? "on" : "off");
 
-  box_panel(22, 1, 4, 68, 240, "keys");
+  drawing_box_panel(state, 22, 1, 4, 68, 240, "keys");
   mvaddstr(state.origin_y + 23, state.origin_x + 3, "↑↓ channel   ←→ ±1   PgUp/PgDn ±16   1-8 preset   # hex");
   mvaddstr(state.origin_y + 24, state.origin_x + 3, "enter apply   t target   l live   q quit");
   drawing_color_on(strcmp(msg, "sent") == 0 ? 82 : 214);
