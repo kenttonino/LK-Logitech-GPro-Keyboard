@@ -10,10 +10,7 @@
 #include <unistd.h>
 #include <sys/stat.h>
 #include "./keyboard/keyboard.h"
-
-static int cube(const int *rgb) {
-  return 16 + 36 * ((rgb[0] * 5 + 127) / 255) + 6 * ((rgb[1] * 5 + 127) / 255) + (rgb[2] * 5 + 127) / 255;
-}
+#include "./drawing/drawing.h"
 
 static void color_on(int n) {
   if (has_colors() && COLORS >= 256) {
@@ -73,7 +70,7 @@ static void draw_sliders(const int *rgb, int row) {
 
       c[i] = level < 60 ? 60 : level;
       if (j < (rgb[i] * 48 + 127) / 255) {
-        color_on(cube(c));
+        color_on(drawing_cube(c));
         addstr("■");
       } else {
         color_on(238);
@@ -98,8 +95,8 @@ static void draw_keyboard(const int *rgb, int target) {
   };
   /* nav cluster and arrows, one bit per column (bit 0 = left) */
   static const int nav_keys[6] = {7, 7, 7, 0, 2, 7};
-  int keys = target == 2 ? 240 : cube(rgb);
-  int logo = target == 1 ? 240 : cube(rgb);
+  int keys = target == 2 ? 240 : drawing_cube(rgb);
+  int logo = target == 1 ? 240 : drawing_cube(rgb);
   int left = 7;
 
   box_panel(8, 1, 10, 68, 97, "preview");
@@ -142,7 +139,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
   attron(A_BOLD);
   mvaddstr(oy + 0, ox + 2, "gpro-rgb");
   color_off();
-  color_on(cube(rgb));
+  color_on(drawing_cube(rgb));
   mvprintw(oy + 0, ox + 58, "███ #%02x%02x%02x", rgb[0], rgb[1], rgb[2]);
   color_off();
   draw_sliders(rgb, row);
@@ -150,7 +147,7 @@ static void draw(const int *rgb, int row, int target, int live, const char *msg)
 
   box_panel(18, 1, 4, 44, 65, "presets");
   for (int i = 0; i < 8; i++) {
-    color_on(cube(presets[i]));
+    color_on(drawing_cube(presets[i]));
     mvaddstr(oy + 19, ox + 4 + i * 5, "██");
     color_off();
     mvprintw(oy + 20, ox + 4 + i * 5, "%d", i + 1);
