@@ -14,3 +14,8 @@ void drawing_color_on(int n) {
     attron(COLOR_PAIR(n));
   }
 }
+
+// Resets drawing to normal.
+void drawing_color_off(void) {
+  attrset(A_NORMAL);
+}
