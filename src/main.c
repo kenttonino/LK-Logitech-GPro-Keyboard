@@ -26,9 +26,20 @@ static const int presets[8][3] = {
 };
 
 int main(void) {
-  int rgb[3] = {255, 0, 0};
-  int row = 0, target = 0, live = 0, ch = 0;
-  const char *msg = "";
+  // The color that will be edited.
+  int rgb[3] = { 255, 0, 0 };
+  // 0 = R || 1 = G || 2 = B
+  int slider_row = 0;
+  // 0 = keys and logo
+  // 1 = keys
+  // 2 = logo
+  int target = 0;
+  // 0 = off || 1 = immediate
+  int live = 0;
+  // Control keys.
+  int key = 0;
+  // sent || error
+  const char *message = "";
 
   setlocale(LC_ALL, "");
   initscr();
@@ -43,52 +54,52 @@ int main(void) {
 
   state_load(rgb, &target);
 
-  while (ch != 'q') {
-    int old[3] = {rgb[0], rgb[1], rgb[2]};
+  while (key != 'q') {
+    int old[3] = { rgb[0], rgb[1], rgb[2] };
     int old_target = target;
     int step = 0;
     int send = 0;
 
-    drawing_refresh(state, rgb, row, target, live, msg, (int (*)[3])presets);
-    ch = getch();
-    if (ch == KEY_UP) {
-      row = (row + 2) % 3;
-    } else if (ch == KEY_DOWN) {
-      row = (row + 1) % 3;
-    } else if (ch == KEY_LEFT) {
+    drawing_refresh(state, rgb, slider_row, target, live, message, (int (*)[3])presets);
+    key = getch();
+    if (key == KEY_UP) {
+      slider_row = (slider_row + 2) % 3;
+    } else if (key == KEY_DOWN) {
+      slider_row = (slider_row + 1) % 3;
+    } else if (key == KEY_LEFT) {
       step = -1;
-    } else if (ch == KEY_RIGHT) {
+    } else if (key == KEY_RIGHT) {
       step = 1;
-    } else if (ch == KEY_NPAGE) {
+    } else if (key == KEY_NPAGE) {
       step = -16;
-    } else if (ch == KEY_PPAGE) {
+    } else if (key == KEY_PPAGE) {
       step = 16;
-    } else if (ch >= '1' && ch <= '8') {
-      memcpy(rgb, presets[ch - '1'], sizeof rgb);
-    } else if (ch == '#') {
-      msg = keyboard_read_hex(state, rgb);
-    } else if (ch == 't') {
+    } else if (key >= '1' && key <= '8') {
+      memcpy(rgb, presets[key - '1'], sizeof rgb);
+    } else if (key == '#') {
+      message = keyboard_read_hex(state, rgb);
+    } else if (key == 't') {
       target = (target + 1) % 3;
-    } else if (ch == 'l') {
+    } else if (key == 'l') {
       live = !live;
       send = live;
-    } else if (ch == '\n' || ch == KEY_ENTER) {
+    } else if (key == '\n' || key == KEY_ENTER) {
       send = 1;
     }
 
-    rgb[row] += step;
-    if (rgb[row] < 0) {
-      rgb[row] = 0;
+    rgb[slider_row] += step;
+    if (rgb[slider_row] < 0) {
+      rgb[slider_row] = 0;
     }
-    if (rgb[row] > 255) {
-      rgb[row] = 255;
+    if (rgb[slider_row] > 255) {
+      rgb[slider_row] = 255;
     }
     if (live && (memcmp(old, rgb, sizeof rgb) != 0 || old_target != target)) {
       send = 1;
     }
     if (send) {
-      msg = keyboard_apply(rgb, target);
-      if (strcmp(msg, "sent") == 0) {
+      message = keyboard_apply(rgb, target);
+      if (strcmp(message, "sent") == 0) {
         state_save(rgb, target);
       }
     }
